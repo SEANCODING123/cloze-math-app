@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* MathLive Customization */
+math-field {
+  font-family: 'Inter', sans-serif;
+  outline: none;
+}
+
+.cloze-box {
+  background-color: #e0f2fe;
+  /* light blue */
+  border: 1px dashed #0284c7;
+  border-radius: 4px;
+  padding: 2px 4px;
+  margin: 0 2px;
+}
+
+@media print {
+  .cloze-box {
+    color: transparent !important;
+    background-color: white !important;
+    border: 1px solid black !important;
+    min-width: 30px;
+    min-height: 1.5em;
+    display: inline-block;
+    position: relative;
+  }
+
+  /* Hide the MathLive menu/virtual keyboard if present */
+  .ML__keyboard {
+    display: none !important;
+  }
+}
