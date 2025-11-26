@@ -1,5 +1,6 @@
 import { Document, Packer, Paragraph, TextRun, ImageRun, HeadingLevel } from 'docx';
 import { saveAs } from 'file-saver';
+import { convertLatex2Math } from '@hungknguyen/docx-math-converter';
 
 export const exportToWord = async (problems) => {
   // Create a new Document
@@ -52,19 +53,52 @@ export const exportToWord = async (problems) => {
 
           // Steps
           p.steps.forEach(step => {
-            elements.push(
-              new Paragraph({
-                children: [
-                  new TextRun({
-                    text: step.latex, // Exporting raw LaTeX for now
-                    font: "Cambria Math", // Suggests math font
-                    size: 24,
-                  }),
-                ],
-                spacing: { after: 100 },
-                indent: { left: 720 }, // 0.5 inch indent
-              })
-            );
+            try {
+              // Convert LaTeX to Math object using docx-math-converter
+              const mathObj = convertLatex2Math(step.latex);
+
+              if (mathObj) {
+                // Create a paragraph with the math object
+                elements.push(
+                  new Paragraph({
+                    children: [mathObj],
+                    spacing: { after: 100 },
+                    indent: { left: 720 }, // 0.5 inch indent
+                  })
+                );
+              } else {
+                // Fallback to plain text if conversion fails
+                elements.push(
+                  new Paragraph({
+                    children: [
+                      new TextRun({
+                        text: step.latex,
+                        font: "Cambria Math",
+                        size: 24,
+                      }),
+                    ],
+                    spacing: { after: 100 },
+                    indent: { left: 720 },
+                  })
+                );
+              }
+            } catch (error) {
+              console.error("Error processing math:", error);
+              // Fallback to plain text
+              elements.push(
+                new Paragraph({
+                  children: [
+                    new TextRun({
+                      text: step.latex,
+                      font: "Cambria Math",
+                      size: 24,
+                    }),
+                  ],
+                  spacing: { after: 100 },
+                  indent: { left: 720 },
+                })
+              );
+            }
           });
 
           return elements;
